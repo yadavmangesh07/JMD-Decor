@@ -12,10 +12,9 @@ import {
   Users,
   FileText,
   Activity,
-  Clock,
   RefreshCw 
 } from "lucide-react";
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import apiClient from "@/lib/axios";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -67,7 +66,6 @@ function RevenueChartSkeleton() {
       </CardHeader>
       <CardContent className="pl-2">
         <div className="h-[350px] w-full flex flex-col justify-end gap-2 px-4">
-          {/* Fake bars to simulate a chart */}
           <div className="flex items-end gap-3 h-[280px]">
             {[55, 80, 45, 90, 65, 75, 50, 85, 60, 95, 70, 40].map((h, i) => (
               <Skeleton
@@ -77,7 +75,6 @@ function RevenueChartSkeleton() {
               />
             ))}
           </div>
-          {/* X-axis labels */}
           <div className="flex gap-3">
             {Array.from({ length: 12 }).map((_, i) => (
               <Skeleton key={i} className="flex-1 h-3 rounded" />
@@ -121,26 +118,22 @@ function RecentInvoicesSkeleton() {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6 p-6 pb-10">
-      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="space-y-2">
           <Skeleton className="h-9 w-40" />
           <Skeleton className="h-4 w-64" />
         </div>
         <div className="flex items-center gap-3">
-          <Skeleton className="h-9 w-48 rounded-lg" />
           <Skeleton className="h-9 w-24 rounded-md" />
         </div>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <StatsCardSkeleton key={i} />
         ))}
       </div>
 
-      {/* Chart + Invoices */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <RevenueChartSkeleton />
         <RecentInvoicesSkeleton />
@@ -155,25 +148,18 @@ export default function DashboardPage() {
   const [clients, setClients] = useState<any[]>([]); 
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const loadData = useCallback(async (isManual = false) => {
     if (isManual) setIsRefreshing(true);
     try {
+      const dashboardEndpoint = isManual ? "/dashboard/stats?force=true" : "/dashboard/stats";
+
       const [statsRes, clientsData] = await Promise.all([
-          apiClient.get("/dashboard/stats"),
+          apiClient.get(dashboardEndpoint),
           clientService.getAll()
       ]);
 
-      const dashboardData = statsRes.data;
-      setStats(dashboardData);
-
-      if (dashboardData.recentInvoices && dashboardData.recentInvoices.length > 0) {
-        const latestDate = dashboardData.recentInvoices[0].issuedAt;
-        setLastUpdated(new Date(latestDate));
-      } else {
-        setLastUpdated(new Date());
-      }
+      setStats(statsRes.data);
 
       if (Array.isArray(clientsData)) setClients(clientsData);
       else if ((clientsData as any)?.content) setClients((clientsData as any).content);
@@ -211,7 +197,6 @@ export default function DashboardPage() {
     }
   };
 
-  // ── Show skeleton on initial load ──────────────────────────────────────────
   if (loading) return <DashboardSkeleton />;
 
   if (!stats) return <div className="p-8 text-center">No data available.</div>;
@@ -225,15 +210,6 @@ export default function DashboardPage() {
         </div>
         
         <div className="flex items-center gap-3">
-          {lastUpdated && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-muted/50 rounded-lg border text-muted-foreground shadow-sm">
-              <Clock className="h-3.5 w-3.5" />
-              <span className="text-xs font-medium">
-                Data from: {format(lastUpdated, "hh:mm a")} 
-                <span className="ml-1 opacity-70">({formatDistanceToNow(lastUpdated, { addSuffix: true })})</span>
-              </span>
-            </div>
-          )}
           <Button 
             variant="outline" 
             size="sm" 

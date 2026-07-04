@@ -223,3 +223,4 @@ export interface CreditNote {
   createdAt?: string;
   updatedAt?: string;
 }
+
