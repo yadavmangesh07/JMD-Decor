@@ -1,28 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
-}{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
       "source": "/home",
       "destination": "https://jmd-decor.vercel.app/index.html"
     },
     {
-      "source": "/home/",
-      "destination": "https://jmd-decor.vercel.app/index.html"
-    },
-    {
-      "source": "/home/img/:path*",
-      "destination": "https://jmd-decor.vercel.app/img/:path*"
-    },
-    {
-      "source": "/img/:path*",
-      "destination": "https://jmd-decor.vercel.app/img/:path*"
+      "source": "/img/(.*)",
+      "destination": "https://jmd-decor.vercel.app/img/$1"
     },
     {
       "source": "/(.*)",
