@@ -5,6 +5,10 @@
       "destination": "https://jmd-decor.vercel.app/index.html"
     },
     {
+      "source": "/home/(.*)",
+      "destination": "https://jmd-decor.vercel.app/$1"
+    },
+    {
       "source": "/img/(.*)",
       "destination": "https://jmd-decor.vercel.app/img/$1"
     },
